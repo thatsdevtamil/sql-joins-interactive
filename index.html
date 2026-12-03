@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL Joins – Interactive Lab</title>
+<style>
+:root{--g:#2e8b57;--gd:#1f6b42;--gl:#e8f5ec;--gm:#cfe9d8;--t:#1c2b22;--m:#5b6b61;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:#f4fbf6;color:var(--t);line-height:1.5}
+nav{position:sticky;top:0;background:#fff;border-bottom:3px solid var(--gm);display:flex;gap:6px;padding:8px 12px;overflow-x:auto;z-index:5}
+nav a{padding:6px 14px;border-radius:999px;color:var(--gd);text-decoration:none;font-size:14px;white-space:nowrap;font-weight:600}
+nav a:hover{background:var(--gl)}
+header{background:linear-gradient(120deg,#2e8b57,#3bb78f,#4aa3df,#8b5cf6);background-size:300% 300%;animation:bg 8s ease infinite;color:#fff;text-align:center;padding:50px 20px}
+@keyframes bg{50%{background-position:100% 50%}}
+header h1{margin:0;font-size:44px}header p{margin:8px 0 0;font-size:18px;opacity:.95}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.pills span{background:#ffffff33;padding:6px 14px;border-radius:999px;font-weight:600}
+section{max-width:1000px;margin:0 auto;padding:30px 18px}
+h2{color:var(--gd);border-left:6px solid var(--g);padding-left:12px}
+.card{background:#fff;border:1px solid var(--gm);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #2e8b5712}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--g);color:#fff;text-align:left;padding:7px 10px}td{padding:6px 10px;border-bottom:1px solid var(--gm)}
+caption{font-weight:700;text-align:left;color:var(--gd);padding-bottom:6px}
+.null{color:var(--red);font-style:italic;font-weight:600}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+tr.pulse td{background:#fff3b0!important;transition:.2s}
+tr.sel td{background:#c9f2d9!important}tr.mgr td{background:#ffe08a!important}
+tr.in{animation:in .5s}tr.in td:first-child{border-left:6px solid var(--c)}
+@keyframes in{from{opacity:0;transform:translateX(-30px)}}
+pre{background:#143324;color:#d8f5e3;padding:14px;border-radius:12px;overflow-x:auto;font-size:14px;margin:8px 0}
+.k{color:#7be0a4;font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button,select{font:inherit}
+button{cursor:pointer;border:2px solid var(--c,var(--g));background:#fff;color:var(--c,var(--gd));padding:8px 16px;border-radius:999px;font-weight:600;transition:.15s}
+button:hover,button.on{background:var(--c,var(--g));color:#fff;transform:translateY(-2px)}
+select{border:1px solid var(--gm);border-radius:8px;padding:3px;background:#fff}
+.tip{background:var(--gl);border-left:5px solid var(--g);padding:10px 14px;border-radius:8px;margin:10px 0}
+.big{font-size:22px;font-weight:700}
+.nums{display:flex;gap:8px;flex-wrap:wrap}.nums button{width:46px;padding:8px 0}
+.stat{display:inline-block;background:#fff7d6;border:2px solid #f5c542;padding:4px 14px;border-radius:999px;font-weight:700;margin-right:8px}
+.opt{--c:#8b5cf6}
+svg{max-width:230px;display:block;margin:auto}
+.cf{position:fixed;top:-30px;font-size:26px;animation:fall 2.2s linear forwards;z-index:99;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.good{color:#16a34a;font-weight:700}.bad{color:var(--red);font-weight:700}
+</style></head><body>
+<nav><a href="#lab">🧪 Join Lab</a><a href="#predict">🔮 Predict</a><a href="#self">🪞 Self Join</a><a href="#scen">🎯 Which Join?</a></nav>
+<header><h1>🔗 SQL Joins Lab</h1><p>Play with the data. Break it. Watch the joins react.</p>
+<div class="pills"><span>INNER</span><span>LEFT</span><span>RIGHT</span><span>FULL OUTER</span><span>SELF</span></div></header>
+
+<section id="lab"><h2>1. Join Lab</h2>
+<div class="tip">🎛️ <b>Step 1:</b> change any student's course with the dropdown (or add a student). <b>Step 2:</b> pick a join. <b>Step 3:</b> press ▶ Animate and watch rows match one by one.</div>
+<div class="grid"><div class="card"><table id="tS"></table><button onclick="addS()" style="margin-top:8px">➕ Add student</button></div>
+<div class="card"><table id="tC"></table><div class="tip" style="margin-top:12px">Tableau has no students yet. Assign someone to it!</div></div></div>
+<div class="tabs" id="tabs"></div>
+<div class="grid"><div class="card"><svg viewBox="0 0 230 120" id="venn"></svg><p id="desc" style="text-align:center;font-weight:600"></p></div>
+<div class="card"><pre id="sql"></pre><button onclick="play()" style="--c:#f59e0b">▶ Animate</button></div></div>
+<div class="card"><table id="res"></table></div></section>
+
+<section id="predict"><h2>2. Predict the Rows 🔮</h2>
+<div class="card"><span class="stat">🔥 Streak: <span id="st">0</span></span><span class="stat">🏆 Best: <span id="bs">0</span></span>
+<p class="big" id="pq"></p><p>Uses the <b>current data</b> in the lab above. Edit it for new puzzles!</p>
+<div class="nums" id="nums"></div><p id="pf" class="big"></p><button onclick="newQ()" style="--c:#4aa3df">Next puzzle ➜</button></div></section>
+
+<section id="self"><h2>3. Self Join 🪞</h2>
+<p>👆 Click an employee. Their row turns green and their manager gold.</p>
+<div class="grid"><div class="card"><table id="tE"></table><p id="sm" class="big"></p></div>
+<div class="card"><div class="tabs"><button class="on" id="sL" onclick="selfT('LEFT')">LEFT</button><button id="sI" onclick="selfT('INNER')" style="--c:#8b5cf6">INNER</button></div>
+<pre><span class="k">SELECT</span> e.name <span class="k">AS</span> employee, m.name <span class="k">AS</span> manager
+<span class="k">FROM</span> employees e
+<span id="sj" class="k">LEFT JOIN</span> employees m
+  <span class="k">ON</span> e.manager_id = m.id;</pre><table id="tSelf"></table></div></div></section>
+
+<section id="scen"><h2>4. Which Join Would You Use? 🎯</h2>
+<div class="card"><span class="stat">⭐ Score: <span id="sc">0</span>/<span id="tot"></span></span><div id="sq"></div></div></section>
+
+<script>
+const CO=[{id:1,t:'Python',c:'#3b82f6'},{id:2,t:'SQL',c:'#f59e0b'},{id:3,t:'Power BI',c:'#ec4899'},{id:4,t:'Tableau',c:'#8b5cf6'}];
+let ST=[{n:'Asha',c:1},{n:'Ravi',c:2},{n:'Meena',c:null},{n:'Kiran',c:1}],type='INNER',tm=[];
+const NL='<span class="null">NULL</span>',nm=['Zoya','Dev','Liam','Nila','Omar','Tara'];
+const color=id=>(CO.find(x=>x.id==id)||{}).c||'#ef4444';
+const $=id=>document.getElementById(id);
+function compute(t){const rows=[],used=new Set();
+ ST.forEach((s,i)=>{const co=CO.find(x=>x.id==s.c);if(co){rows.push({l:i,r:co.id});used.add(co.id)}else if(t=='LEFT'||t=='FULL')rows.push({l:i,r:null})});
+ if(t=='RIGHT'||t=='FULL')CO.forEach(co=>{if(!used.has(co.id))rows.push({l:null,r:co.id})});
+ return rows}
+function rowHTML(r){const s=r.l!==null?ST[r.l].n:NL,c=r.r!==null?CO.find(x=>x.id==r.r).t:NL;
+ return `<tr class="in" style="--c:${color(r.r)}"><td>${s}</td><td>${c}</td></tr>`}
+function tables(){
+ $('tS').innerHTML='<caption>🎓 students</caption><tr><th>name</th><th>course_id</th></tr>'+ST.map((s,i)=>`<tr id="L${i}"><td>${s.n}</td><td><select onchange="ST[${i}].c=this.value?+this.value:null;refresh()"><option value="">NULL</option>${CO.map(c=>`<option value="${c.id}" ${s.c==c.id?'selected':''}>${c.id}</option>`).join('')}</select></td></tr>`).join('');
+ $('tC').innerHTML='<caption>📚 courses</caption><tr><th>id</th><th>title</th></tr>'+CO.map(c=>`<tr id="R${c.id}"><td>${c.id}</td><td><span class="dot" style="background:${c.c}"></span>${c.t}</td></tr>`).join('')}
+function show(){const rows=compute(type);
+ $('res').innerHTML=`<caption>📋 Result: ${rows.length} rows</caption><tr><th>name</th><th>title</th></tr>`+rows.map(rowHTML).join('')}
+function refresh(){tm.forEach(clearTimeout);tables();show()}
+function vennSVG(t){const a=t=='LEFT'||t=='FULL',b=t=='RIGHT'||t=='FULL',f='#2e8b57',e='#e8f5ec';
+ return `<defs><clipPath id="ca"><circle cx="90" cy="60" r="46"/></clipPath></defs>
+ <circle cx="90" cy="60" r="46" fill="${a?'#3b82f6':e}" stroke="#3b82f6" stroke-width="2"/><circle cx="140" cy="60" r="46" fill="${b?'#ec4899':e}" stroke="#ec4899" stroke-width="2"/>
+ <circle cx="140" cy="60" r="46" fill="${f}" clip-path="url(#ca)"/>
+ <text x="62" y="64" font-size="12" text-anchor="middle" fill="${a?'#fff':'#1f6b42'}">students</text><text x="170" y="64" font-size="12" text-anchor="middle" fill="${b?'#fff':'#1f6b42'}">courses</text><text x="115" y="64" font-size="11" text-anchor="middle" fill="#fff">match</text>`}
+const D={INNER:'Only the matches. Unmatched rows are dropped.',LEFT:'All students. No course? → NULL.',RIGHT:'All courses. No student? → NULL.',FULL:'Everything from both sides, NULL-filled.'};
+function setType(t){type=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+ $('venn').innerHTML=vennSVG(t);$('desc').textContent=D[t];
+ $('sql').innerHTML=`<span class="k">SELECT</span> s.name, c.title\n<span class="k">FROM</span> students s\n<span class="k">${t=='FULL'?'FULL OUTER':t} JOIN</span> courses c\n  <span class="k">ON</span> s.course_id = c.id;`;refresh()}
+function play(){refresh();const rows=compute(type);$('res').innerHTML=`<caption>📋 Building result…</caption><tr><th>name</th><th>title</th></tr>`;
+ rows.forEach((r,i)=>tm.push(setTimeout(()=>{
+  document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
+  if(r.l!==null)$('L'+r.l).classList.add('pulse');if(r.r!==null)$('R'+r.r).classList.add('pulse');
+  $('res').insertAdjacentHTML('beforeend',rowHTML(r));
+  if(i==rows.length-1){$('res').querySelector('caption').textContent=`📋 Result: ${rows.length} rows`;tm.push(setTimeout(()=>document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse')),700))}},i*900+200)))}
+function addS(){if(ST.length>=8)return;ST.push({n:nm[ST.length%nm.length],c:null});refresh()}
+[['INNER','INNER'],['LEFT','LEFT'],['RIGHT','RIGHT'],['FULL','FULL OUTER']].forEach(([t,l],i)=>{const b=document.createElement('button');b.textContent=l+' JOIN';b.dataset.t=t;b.style.setProperty('--c',['#2e8b57','#3b82f6','#ec4899','#8b5cf6'][i]);b.onclick=()=>setType(t);$('tabs').appendChild(b)});
+function confetti(){for(let i=0;i<26;i++){const s=document.createElement('span');s.className='cf';s.textContent=['🎉','✨','🟢','⭐','💚'][i%5];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3000)}}
+
+/* Predict */
+let pq,streak=0,best=0;
+for(let i=0;i<=9;i++){const b=document.createElement('button');b.textContent=i;b.style.setProperty('--c','#4aa3df');b.onclick=()=>ans(i);$('nums').appendChild(b)}
+function newQ(){pq=['INNER','LEFT','RIGHT','FULL'][Math.random()*4|0];$('pq').textContent=`How many rows will ${pq=='FULL'?'FULL OUTER':pq} JOIN return?`;$('pf').textContent=''}
+function ans(n){const a=compute(pq).length;
+ if(n==a){streak++;best=Math.max(best,streak);$('pf').innerHTML='<span class="good">✅ Correct! '+a+' rows</span>';confetti()}
+ else{streak=0;$('pf').innerHTML=`<span class="bad">❌ It was ${a}.</span> Set the lab to ${pq=='FULL'?'FULL OUTER':pq} and press ▶ Animate to see why.`}
+ $('st').textContent=streak;$('bs').textContent=best}
+newQ();
+
+/* Self join */
+const EM=[[1,'Priya',null],[2,'Arun',1],[3,'Sana',1],[4,'Dev',2]];let sT='LEFT';
+function drawE(sel){$('tE').innerHTML='<caption>👥 employees</caption><tr><th>id</th><th>name</th><th>manager_id</th></tr>'+EM.map(e=>`<tr style="cursor:pointer" class="${sel&&e[0]==sel[0]?'sel':sel&&e[0]==sel[2]?'mgr':''}" onclick="pick(${e[0]})"><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]===null?NL:e[2]}</td></tr>`).join('')}
+function pick(id){const e=EM.find(x=>x[0]==id),m=EM.find(x=>x[0]==e[2]);drawE(e);$('sm').innerHTML=m?`${e[1]} 👉 reports to ${m[1]}`:`${e[1]} is the boss 👑 (NULL manager)`}
+function selfT(t){sT=t;$('sj').textContent=t+' JOIN';$('sL').classList.toggle('on',t=='LEFT');$('sI').classList.toggle('on',t=='INNER');
+ const r=EM.filter(e=>t=='LEFT'||e[2]!==null).map(e=>{const m=EM.find(x=>x[0]==e[2]);return `<tr class="in" style="--c:#8b5cf6"><td>${e[1]}</td><td>${m?m[1]:NL}</td></tr>`}).join('');
+ $('tSelf').innerHTML='<tr><th>employee</th><th>manager</th></tr>'+r}
+drawE();selfT('LEFT');$('sI').classList.remove('on');
+
+/* Scenarios */
+const SC=[['List ALL students, even those not enrolled in any course.','LEFT'],['Show only students who are enrolled in a course.','INNER'],['Find courses nobody has joined (include empty ones).','RIGHT'],['Audit report: every student and every course, matched or not.','FULL'],['Show each employee next to their manager from the same table.','SELF']];
+let score=0;$('tot').textContent=SC.length;
+SC.forEach((q,i)=>{const d=document.createElement('div');d.style.margin='16px 0';d.innerHTML=`<p class="big">${i+1}. ${q[0]}</p>`;
+ ['INNER','LEFT','RIGHT','FULL','SELF'].forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.style.margin='3px';
+  b.onclick=()=>{if(d.dataset.d)return;d.dataset.d=1;if(o==q[1]){score++;b.style.cssText+=';--c:#16a34a;background:#16a34a;color:#fff';confetti();$('sc').textContent=score;d.insertAdjacentHTML('beforeend','<p class="good">✅ Yes!</p>')}
+  else{b.style.cssText+=';--c:#ef4444;background:#ef4444;color:#fff';d.insertAdjacentHTML('beforeend',`<p class="bad">❌ Answer: ${q[1]}</p>`)}};d.appendChild(b)});$('sq').appendChild(d)});
+setType('INNER');
+</script></body></html>
